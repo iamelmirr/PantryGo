@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { PantryItem, PANTRY_CATEGORIES, PANTRY_UNITS } from '../../types/pantry';
 import { usePantryStore } from '../../stores/pantryStore';
+import { useToast } from '../ui/Toast';
+import { BarcodeScanner } from '../barcode/BarcodeScanner';
+import { ProductInfo } from '../../services/openFoodFacts';
 
 interface PantryItemModalProps {
   isOpen: boolean;
@@ -14,6 +17,8 @@ export const PantryItemModal: React.FC<PantryItemModalProps> = ({
   item 
 }) => {
   const { addItem, updateItem, loading } = usePantryStore();
+  const { success, error } = useToast();
+  const [showScanner, setShowScanner] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     quantity: 1,
@@ -88,30 +93,38 @@ export const PantryItemModal: React.FC<PantryItemModalProps> = ({
 
       if (item) {
         await updateItem(item.id, itemData);
+        success(`"${formData.name}" je uspješno ažurirana`);
       } else {
         await addItem(itemData);
+        success(`"${formData.name}" je uspješno dodana u smočnicu`);
       }
 
       onClose();
-    } catch (error) {
-      console.error('Error saving item:', error);
+    } catch (err) {
+      console.error('Error saving item:', err);
+      error(item ? 'Greška pri ažuriranju namirnice' : 'Greška pri dodavanju namirnice');
     }
   };
 
+  const handleProductFound = (product: ProductInfo, barcode: string) => {
+    setFormData(prev => ({
+      ...prev,
+      name: product.name,
+      category: product.category || prev.category,
+      barcode: barcode,
+      notes: product.brand ? `Marka: ${product.brand}` : prev.notes
+    }));
+  };
+
   const handleBarcodeScann = () => {
-    // Check if we're on mobile and camera API is available
-    if ('mediaDevices' in navigator && 'getUserMedia' in navigator.mediaDevices) {
-      // For now, show an alert. In a real app, you'd implement barcode scanning
-      alert('Barcode skeniranje će biti implementirano u mobilnoj verziji!');
-    } else {
-      alert('Barcode skeniranje nije dostupno na ovom uređaju.');
-    }
+    setShowScanner(true);
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
+    <>
+      <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
         <div className="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" onClick={onClose} />
         
@@ -292,5 +305,13 @@ export const PantryItemModal: React.FC<PantryItemModalProps> = ({
         </div>
       </div>
     </div>
+
+    {/* Barcode Scanner */}
+    <BarcodeScanner
+      isOpen={showScanner}
+      onClose={() => setShowScanner(false)}
+      onProductFound={handleProductFound}
+    />
+  </>
   );
 };

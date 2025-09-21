@@ -1,6 +1,9 @@
 import { Routes, Route } from 'react-router-dom';
 import { useAuthStore } from './stores/authStore';
+import { usePWA } from './hooks/usePWA';
 import { Layout } from './components/Layout';
+import { InstallBanner } from './components/pwa/InstallBanner';
+import { ToastProvider } from './components/ui/Toast';
 import { AuthPage } from './pages/AuthPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { PantryPage } from './pages/PantryPage';
@@ -12,6 +15,9 @@ import { PrivateRoute } from './components/PrivateRoute';
 
 function App() {
   const { isLoading } = useAuthStore();
+  
+  // Initialize PWA functionality
+  usePWA();
 
   if (isLoading) {
     return (
@@ -22,29 +28,33 @@ function App() {
   }
 
   return (
-    <Routes>
-      {/* Public routes */}
-      <Route path="/auth" element={<AuthPage />} />
-      
-      {/* Protected routes */}
-      <Route
-        path="/*"
-        element={
-          <PrivateRoute>
-            <Layout>
-              <Routes>
-                <Route path="/onboarding" element={<OnboardingPage />} />
-                <Route path="/" element={<PantryPage />} />
-                <Route path="/recipes" element={<RecipesPage />} />
-                <Route path="/recipes/:id" element={<RecipeDetailPage />} />
-                <Route path="/shopping" element={<ShoppingListPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-              </Routes>
-            </Layout>
-          </PrivateRoute>
-        }
-      />
-    </Routes>
+    <ToastProvider>
+      <InstallBanner />
+      <Routes>
+        {/* Public routes */}
+        <Route path="/auth" element={<AuthPage />} />
+        
+        {/* Protected routes */}
+        <Route
+          path="/*"
+          element={
+            <PrivateRoute>
+              <Layout>
+                <Routes>
+                  <Route path="/onboarding" element={<OnboardingPage />} />
+                  <Route path="/" element={<PantryPage />} />
+                  <Route path="/recipes" element={<RecipesPage />} />
+                  <Route path="/recipes/:id" element={<RecipeDetailPage />} />
+                  <Route path="/shopping" element={<ShoppingListPage />} />
+                  <Route path="/shopping-list" element={<ShoppingListPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                </Routes>
+              </Layout>
+            </PrivateRoute>
+          }
+        />
+      </Routes>
+    </ToastProvider>
   );
 }
 

@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
+import { Package } from 'lucide-react';
 import { usePantryStore } from '../stores/pantryStore';
 import { PantryItem } from '../types/pantry';
 import { PantryItemCard } from '../components/pantry/PantryItemCard';
 import { PantryFilters } from '../components/pantry/PantryFilters';
 import { PantryItemModal } from '../components/pantry/PantryItemModal';
+import { PantryItemSkeleton, SkeletonGrid, EmptyState } from '../components/ui/Loading';
 
 export const PantryPage = () => {
   const { 
@@ -38,20 +40,18 @@ export const PantryPage = () => {
     setEditingItem(null);
   };
 
-  const getEmptyStateMessage = () => {
-    if (filteredItems.length === 0 && !loading) {
-      return 'Nema namirnica koje odgovaraju filtrima.';
-    }
-    return 'Vaša smočnica je prazna. Dodajte prve namirnice!';
-  };
-
   if (loading && filteredItems.length === 0) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Učitavam namirnice...</p>
+      <div className="max-w-7xl mx-auto px-4 py-6">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">Smočnica</h1>
+          <PantryFilters />
         </div>
+        <SkeletonGrid 
+          count={6}
+          SkeletonComponent={PantryItemSkeleton}
+          className="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+        />
       </div>
     );
   }
@@ -104,21 +104,15 @@ export const PantryPage = () => {
 
       {/* Items grid */}
       {filteredItems.length === 0 ? (
-        <div className="text-center py-12">
-          <div className="text-6xl mb-4">🏪</div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">
-            {getEmptyStateMessage()}
-          </h3>
-          <p className="text-gray-600 mb-6">
-            Počnite dodavanjem namirnica koje imate u kući.
-          </p>
-          <button
-            onClick={handleAddItem}
-            className="bg-primary-600 hover:bg-primary-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors duration-200"
-          >
-            Dodaj prvu namirnicu
-          </button>
-        </div>
+        <EmptyState
+          icon={<Package className="w-12 h-12" />}
+          title="Vaša smočnica je prazna"
+          description="Počnite dodavanjem namirnica koje imate u kući. Pratite zalihe i generirajte recepte na osnovu dostupnih namirnica."
+          action={{
+            label: "Dodaj prvu namirnicu",
+            onClick: handleAddItem
+          }}
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredItems.map((item) => (

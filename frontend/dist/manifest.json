@@ -1,0 +1,12 @@
+{
+  "name": "PantryGo - Smart Pantry & Recipe Manager",
+  "short_name": "PantryGo",
+  "description": "AI-powered pantry management and recipe generation app",
+  "theme_color": "#059669",
+  "background_color": "#f9fafb",
+  "display": "standalone",
+  "start_url": "/",
+  "scope": "/",
+  "orientation": "portrait-primary",
+  "categories": ["food", "productivity", "lifestyle"]
+}

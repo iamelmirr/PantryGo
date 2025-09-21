@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PantryItem } from '../../types/pantry';
 import { usePantryStore } from '../../stores/pantryStore';
+import { useToast } from '../ui/Toast';
 
 interface PantryItemCardProps {
   item: PantryItem;
@@ -10,12 +11,19 @@ interface PantryItemCardProps {
 export const PantryItemCard: React.FC<PantryItemCardProps> = ({ item, onEdit }) => {
   const [isDeleting, setIsDeleting] = useState(false);
   const { deleteItem } = usePantryStore();
+  const { success, error } = useToast();
 
   const handleDelete = async () => {
     if (window.confirm(`Jeste li sigurni da želite obrisati "${item.name}"?`)) {
       setIsDeleting(true);
-      await deleteItem(item.id);
-      setIsDeleting(false);
+      try {
+        await deleteItem(item.id);
+        success(`"${item.name}" je uspješno obrisana iz smočnice`);
+      } catch (err) {
+        error('Greška pri brisanju namirnice. Pokušajte ponovo.');
+      } finally {
+        setIsDeleting(false);
+      }
     }
   };
 
@@ -66,7 +74,7 @@ export const PantryItemCard: React.FC<PantryItemCardProps> = ({ item, onEdit }) 
   const expiryStatus = getExpiryStatus();
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow duration-200">
+    <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow duration-200 touch-manipulation active:scale-95">
       <div className="flex justify-between items-start mb-2">
         <h3 className="font-semibold text-gray-900 text-lg">{item.name}</h3>
         <div className="flex space-x-1">
